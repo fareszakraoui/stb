@@ -1,0 +1,72 @@
+{% extends 'base.html.twig' %}
+{% block title %}Utilisateurs - STB Bank RH{% endblock %}
+{% block page_title %}Gestion des Utilisateurs{% endblock %}
+
+{% block body %}
+<div class="page-header">
+    <div>
+        <h4><i class="bi bi-shield-person me-2" style="color:#0056A2;"></i>Utilisateurs</h4>
+        <p style="color:#6B7280;margin:4px 0 0;font-size:14px;">{{ utilisateurs|length }} compte(s) utilisateur</p>
+    </div>
+    <a href="{{ path('app_utilisateur_new') }}" class="btn-stb-primary">
+        <i class="bi bi-plus-lg"></i> Nouvel Utilisateur
+    </a>
+</div>
+
+<div class="stb-card">
+    <div style="overflow-x:auto;">
+        <table class="stb-table">
+            <thead>
+                <tr>
+                    <th>Email</th>
+                    <th>Rôle</th>
+                    <th>Collaborateur lié</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in utilisateurs %}
+                <tr>
+                    <td>
+                        <div style="display:flex;align-items:center;gap:10px;">
+                            <div class="user-avatar" style="background:linear-gradient(135deg,#0056A2,#1E7FD8);width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:white;font-weight:700;">
+                                {{ u.email|first|upper }}
+                            </div>
+                            <span style="font-weight:600;">{{ u.email }}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="badge-statut {{ u.role == 'ROLE_ADMIN' ? 'badge-approuve' : 'badge-attente' }}">
+                            <i class="bi bi-{{ u.role == 'ROLE_ADMIN' ? 'shield-check' : 'person' }} me-1"></i>
+                            {{ u.role == 'ROLE_ADMIN' ? 'Administrateur' : 'Responsable RH' }}
+                        </span>
+                    </td>
+                    <td style="color:#6B7280;">
+                        {{ u.collaborateur ? u.collaborateur.prenom ~ ' ' ~ u.collaborateur.nom : '—' }}
+                    </td>
+                    <td>
+                        {% if u.email != app.user.email %}
+                        <form method="POST" action="{{ path('app_utilisateur_delete', {id: u.id}) }}" style="display:inline;" onsubmit="return confirm('Supprimer cet utilisateur ?')">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ u.id) }}">
+                            <button type="submit" class="action-btn action-btn-delete" title="Supprimer">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                        {% else %}
+                        <span style="color:#9CA3AF;font-size:12px;font-style:italic;">Compte actif</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" class="text-center py-5" style="color:#9CA3AF;">
+                        <i class="bi bi-people" style="font-size:40px;display:block;margin-bottom:12px;"></i>
+                        Aucun utilisateur
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

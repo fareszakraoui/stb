@@ -1,0 +1,95 @@
+{% extends 'base.html.twig' %}
+{% block title %}Congés - STB Bank RH{% endblock %}
+{% block page_title %}Gestion des Congés{% endblock %}
+
+{% block body %}
+<div class="page-header">
+    <div>
+        <h4><i class="bi bi-calendar-check me-2" style="color:#0056A2;"></i>Gestion des Congés</h4>
+        <p style="color:#6B7280;margin:4px 0 0;font-size:14px;">{{ conges|length }} demande(s)</p>
+    </div>
+    <a href="{{ path('app_conge_new') }}" class="btn-stb-primary">
+        <i class="bi bi-plus-lg"></i> Nouvelle Demande
+    </a>
+</div>
+
+<div class="stb-card">
+    <div style="overflow-x:auto;">
+        <table class="stb-table">
+            <thead>
+                <tr>
+                    <th>Collaborateur</th>
+                    <th>Type</th>
+                    <th>Date début</th>
+                    <th>Date fin</th>
+                    <th>Durée</th>
+                    <th>Motif</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for conge in conges %}
+                <tr>
+                    <td>
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <div class="collab-avatar" style="width:32px;height:32px;font-size:12px;border-radius:8px;">
+                                {{ conge.collaborateur.prenom|first }}{{ conge.collaborateur.nom|first }}
+                            </div>
+                            <span style="font-weight:600;">{{ conge.collaborateur.prenom }} {{ conge.collaborateur.nom }}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <span style="background:#EBF4FF;color:#0056A2;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:500;">
+                            {{ conge.type }}
+                        </span>
+                    </td>
+                    <td style="font-size:13px;">{{ conge.dateDebut|date('d/m/Y') }}</td>
+                    <td style="font-size:13px;">{{ conge.dateFin|date('d/m/Y') }}</td>
+                    <td><strong style="color:#0056A2;">{{ conge.nombreJours }}j</strong></td>
+                    <td style="font-size:12px;color:#6B7280;max-width:150px;">{{ conge.motif ?? '—' }}</td>
+                    <td>
+                        <span class="badge-statut badge-{{ conge.statut == 'Approuvé' ? 'approuve' : (conge.statut == 'Refusé' ? 'refuse' : 'attente') }}">
+                            <i class="bi bi-circle-fill" style="font-size:7px;"></i>
+                            {{ conge.statut }}
+                        </span>
+                    </td>
+                    <td>
+                        <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                            {% if conge.statut == 'En attente' %}
+                            <form method="POST" action="{{ path('app_conge_update_statut', {id: conge.id, statut: 'Approuvé'}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('statut' ~ conge.id) }}">
+                                <button type="submit" class="action-btn" style="background:#ECFDF5;color:#059669;" title="Approuver">
+                                    <i class="bi bi-check-lg"></i>
+                                </button>
+                            </form>
+                            <form method="POST" action="{{ path('app_conge_update_statut', {id: conge.id, statut: 'Refusé'}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('statut' ~ conge.id) }}">
+                                <button type="submit" class="action-btn" style="background:#FEF2F2;color:#EF4444;" title="Refuser">
+                                    <i class="bi bi-x-lg"></i>
+                                </button>
+                            </form>
+                            {% endif %}
+                            <a href="{{ path('app_conge_edit', {id: conge.id}) }}" class="action-btn action-btn-edit" title="Modifier">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form method="POST" action="{{ path('app_conge_delete', {id: conge.id}) }}" style="display:inline;" onsubmit="return confirm('Supprimer ce congé ?')">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ conge.id) }}">
+                                <button type="submit" class="action-btn action-btn-delete" title="Supprimer"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="text-center py-5" style="color:#9CA3AF;">
+                        <i class="bi bi-calendar-x" style="font-size:40px;display:block;margin-bottom:12px;"></i>
+                        <strong>Aucune demande de congé</strong>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

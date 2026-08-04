@@ -1,0 +1,204 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tableau de bord - STB Bank RH{% endblock %}
+{% block page_title %}Tableau de bord{% endblock %}
+
+{% block body %}
+<!-- STAT CARDS -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3 col-sm-6">
+        <div class="stat-card blue">
+            <div class="stat-icon blue"><i class="bi bi-people-fill"></i></div>
+            <div class="stat-number">{{ totalCollaborateurs }}</div>
+            <div class="stat-label">Total Collaborateurs</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+        <div class="stat-card green">
+            <div class="stat-icon green"><i class="bi bi-diagram-3-fill"></i></div>
+            <div class="stat-number">{{ totalPoles }}</div>
+            <div class="stat-label">Pôles / Départements</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+        <div class="stat-card orange">
+            <div class="stat-icon orange"><i class="bi bi-calendar-check-fill"></i></div>
+            <div class="stat-number">{{ totalConges }}</div>
+            <div class="stat-label">Total Congés</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+        <div class="stat-card red">
+            <div class="stat-icon red"><i class="bi bi-clock-fill"></i></div>
+            <div class="stat-number">{{ congesEnAttente }}</div>
+            <div class="stat-label">Congés en attente</div>
+        </div>
+    </div>
+</div>
+
+<!-- CHARTS ROW -->
+<div class="row g-3 mb-4">
+    <div class="col-lg-7">
+        <div class="stb-card h-100">
+            <div class="stb-card-header">
+                <h6><i class="bi bi-bar-chart me-2"></i>Collaborateurs par Pôle</h6>
+            </div>
+            <div class="stb-card-body">
+                <canvas id="poleChart" height="220"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="stb-card h-100">
+            <div class="stb-card-header">
+                <h6><i class="bi bi-pie-chart me-2"></i>Statut des Collaborateurs</h6>
+            </div>
+            <div class="stb-card-body">
+                <canvas id="statutChart" height="220"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- RECENT TABLE + CONGES STATUS -->
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="stb-card">
+            <div class="stb-card-header">
+                <h6><i class="bi bi-people me-2"></i>Collaborateurs récents</h6>
+                <a href="{{ path('app_collaborateur_index') }}" class="btn-stb-outline btn-sm" style="padding: 5px 14px; font-size: 12px;">
+                    <i class="bi bi-arrow-right"></i> Voir tout
+                </a>
+            </div>
+            <div style="overflow-x: auto;">
+                <table class="stb-table">
+                    <thead>
+                        <tr>
+                            <th>Collaborateur</th>
+                            <th>Matricule</th>
+                            <th>Pôle</th>
+                            <th>Statut</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in recentCollaborateurs %}
+                        <tr>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <div class="collab-avatar">{{ c.prenom|first }}{{ c.nom|first }}</div>
+                                    <div>
+                                        <div style="font-weight: 600;">{{ c.prenom }} {{ c.nom }}</div>
+                                        <div style="font-size: 12px; color: #9CA3AF;">{{ c.poste ?? 'N/A' }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><code style="background:#EBF4FF;color:#0056A2;padding:3px 8px;border-radius:5px;font-size:12px;">{{ c.matricule }}</code></td>
+                            <td>{{ c.pole ? c.pole.nom : '—' }}</td>
+                            <td>
+                                <span class="badge-statut badge-{{ c.statut|lower }}">
+                                    <i class="bi bi-circle-fill" style="font-size:7px;"></i>
+                                    {{ c.statut }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="text-center py-4" style="color:#9CA3AF;">
+                                <i class="bi bi-inbox" style="font-size: 28px; display:block; margin-bottom:8px;"></i>
+                                Aucun collaborateur
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="stb-card">
+            <div class="stb-card-header">
+                <h6><i class="bi bi-calendar3 me-2"></i>Statut des Congés</h6>
+            </div>
+            <div class="stb-card-body">
+                {% for cs in congesByStatut %}
+                <div style="display:flex; justify-content:space-between; align-items:center; padding: 12px 0; border-bottom: 1px solid #F1F5F9;">
+                    <span class="badge-statut badge-{{ cs.statut == 'Approuvé' ? 'approuve' : (cs.statut == 'Refusé' ? 'refuse' : 'attente') }}">
+                        <i class="bi bi-circle-fill" style="font-size:7px;"></i>
+                        {{ cs.statut }}
+                    </span>
+                    <span style="font-weight: 700; font-size: 18px; color: #003D7A;">{{ cs.total }}</span>
+                </div>
+                {% else %}
+                <div class="text-center py-4" style="color:#9CA3AF;">
+                    <i class="bi bi-calendar-x" style="font-size:28px; display:block; margin-bottom:8px;"></i>
+                    Aucun congé
+                </div>
+                {% endfor %}
+
+                <div style="margin-top: 20px;">
+                    <a href="{{ path('app_conge_new') }}" class="btn-stb-primary" style="width:100%; justify-content: center;">
+                        <i class="bi bi-plus-lg"></i> Nouveau Congé
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+const blueGradient = ['#003D7A','#0056A2','#1E7FD8','#4BA3E8','#7EC8F0','#A8DBF5'];
+
+// Pole Chart
+const poleData = {{ statsByPole|json_encode|raw }};
+if(poleData.length > 0) {
+    new Chart(document.getElementById('poleChart'), {
+        type: 'bar',
+        data: {
+            labels: poleData.map(p => p.pole || 'Non défini'),
+            datasets: [{
+                label: 'Collaborateurs',
+                data: poleData.map(p => p.total),
+                backgroundColor: blueGradient,
+                borderRadius: 8,
+                borderSkipped: false,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true, grid: { color: '#F1F5F9' }, ticks: { precision: 0 } },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+}
+
+// Statut Chart
+const statutData = {{ statsByStatut|json_encode|raw }};
+if(statutData.length > 0) {
+    new Chart(document.getElementById('statutChart'), {
+        type: 'doughnut',
+        data: {
+            labels: statutData.map(s => s.statut || 'N/A'),
+            datasets: [{
+                data: statutData.map(s => s.total),
+                backgroundColor: ['#10B981','#F59E0B','#6B7280'],
+                borderWidth: 2, borderColor: '#fff',
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom', labels: { font: { size: 12 } } }
+            },
+            cutout: '65%'
+        }
+    });
+}
+</script>
+{% endblock %}

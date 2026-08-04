@@ -1,0 +1,136 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ collaborateur.prenom }} {{ collaborateur.nom }} - STB Bank RH{% endblock %}
+{% block page_title %}Fiche Collaborateur{% endblock %}
+
+{% block body %}
+<div class="page-header">
+    <div style="display:flex; align-items:center; gap:14px;">
+        <div class="collab-avatar" style="width:52px;height:52px;font-size:18px;border-radius:14px;">
+            {{ collaborateur.prenom|first }}{{ collaborateur.nom|first }}
+        </div>
+        <div>
+            <h4 style="margin:0;">{{ collaborateur.prenom }} {{ collaborateur.nom }}</h4>
+            <span class="badge-statut badge-{{ collaborateur.statut|lower == 'actif' ? 'actif' : (collaborateur.statut|lower == 'inactif' ? 'inactif' : 'archive') }}" style="margin-top:4px; display:inline-flex;">
+                <i class="bi bi-circle-fill" style="font-size:7px;"></i>
+                {{ collaborateur.statut }}
+            </span>
+        </div>
+    </div>
+    <div style="display:flex; gap:8px;">
+        <a href="{{ path('app_collaborateur_edit', {id: collaborateur.id}) }}" class="btn-stb-primary">
+            <i class="bi bi-pencil"></i> Modifier
+        </a>
+        <a href="{{ path('app_collaborateur_index') }}" class="btn-stb-outline">
+            <i class="bi bi-arrow-left"></i> Retour
+        </a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="stb-card mb-3">
+            <div class="stb-card-header">
+                <h6><i class="bi bi-person me-2"></i>Informations personnelles</h6>
+            </div>
+            <div class="stb-card-body">
+                <div class="row g-4">
+                    {% set fields = [
+                        {label: 'Matricule', value: collaborateur.matricule, icon: 'bi-hash'},
+                        {label: 'Nom', value: collaborateur.nom, icon: 'bi-person'},
+                        {label: 'Prénom', value: collaborateur.prenom, icon: 'bi-person'},
+                        {label: 'Téléphone', value: collaborateur.telephone ?? '—', icon: 'bi-telephone'},
+                        {label: 'Adresse', value: collaborateur.adresse ?? '—', icon: 'bi-geo-alt'},
+                        {label: 'Poste', value: collaborateur.poste ?? '—', icon: 'bi-briefcase'},
+                        {label: 'Date de recrutement', value: collaborateur.dateRecrutement ? collaborateur.dateRecrutement|date('d/m/Y') : '—', icon: 'bi-calendar'},
+                        {label: 'Département', value: collaborateur.pole ? collaborateur.pole.nom : '—', icon: 'bi-diagram-3'},
+                    ] %}
+
+                    {% for f in fields %}
+                    <div class="col-md-6">
+                        <div style="display:flex; align-items:flex-start; gap:12px;">
+                            <div style="width:36px;height:36px;background:#EBF4FF;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                <i class="bi {{ f.icon }}" style="color:#0056A2;"></i>
+                            </div>
+                            <div>
+                                <div style="font-size:11px;color:#9CA3AF;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">{{ f.label }}</div>
+                                <div style="font-weight:600;color:#003D7A;margin-top:2px;">{{ f.value }}</div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Congés -->
+        <div class="stb-card">
+            <div class="stb-card-header">
+                <h6><i class="bi bi-calendar-check me-2"></i>Historique des congés</h6>
+                <a href="{{ path('app_conge_new') }}" class="btn-stb-primary" style="padding:6px 12px;font-size:12px;">
+                    <i class="bi bi-plus-lg"></i> Nouveau
+                </a>
+            </div>
+            <div style="overflow-x:auto;">
+                <table class="stb-table">
+                    <thead>
+                        <tr>
+                            <th>Type</th>
+                            <th>Début</th>
+                            <th>Fin</th>
+                            <th>Jours</th>
+                            <th>Statut</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for conge in collaborateur.conges %}
+                        <tr>
+                            <td>{{ conge.type }}</td>
+                            <td>{{ conge.dateDebut|date('d/m/Y') }}</td>
+                            <td>{{ conge.dateFin|date('d/m/Y') }}</td>
+                            <td><strong>{{ conge.nombreJours }}j</strong></td>
+                            <td>
+                                <span class="badge-statut badge-{{ conge.statut == 'Approuvé' ? 'approuve' : (conge.statut == 'Refusé' ? 'refuse' : 'attente') }}">
+                                    {{ conge.statut }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center py-4" style="color:#9CA3AF;">Aucun congé</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="stb-card">
+            <div class="stb-card-header">
+                <h6><i class="bi bi-gear me-2"></i>Actions rapides</h6>
+            </div>
+            <div class="stb-card-body" style="display:flex;flex-direction:column;gap:10px;">
+                <a href="{{ path('app_collaborateur_edit', {id: collaborateur.id}) }}" class="btn-stb-primary" style="justify-content:center;">
+                    <i class="bi bi-pencil"></i> Modifier la fiche
+                </a>
+
+                <form method="POST" action="{{ path('app_collaborateur_archive', {id: collaborateur.id}) }}" onsubmit="return confirm('Archiver ce collaborateur ?')">
+                    <input type="hidden" name="_token" value="{{ csrf_token('archive' ~ collaborateur.id) }}">
+                    <button type="submit" class="btn-stb-outline" style="width:100%;justify-content:center;">
+                        <i class="bi bi-archive"></i> Archiver
+                    </button>
+                </form>
+
+                <form method="POST" action="{{ path('app_collaborateur_delete', {id: collaborateur.id}) }}" onsubmit="return confirm('Supprimer définitivement ce collaborateur ?')">
+                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ collaborateur.id) }}">
+                    <button type="submit" style="width:100%;background:#FEF2F2;color:#EF4444;border:1.5px solid #FECACA;padding:9px 20px;border-radius:8px;font-weight:600;font-size:14px;cursor:pointer;justify-content:center;display:flex;align-items:center;gap:6px;">
+                        <i class="bi bi-trash"></i> Supprimer
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

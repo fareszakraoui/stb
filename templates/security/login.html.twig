@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STB Bank - Connexion</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            background: linear-gradient(135deg, #003D7A 0%, #0056A2 40%, #1E7FD8 80%, #4BA3E8 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: -50%; right: -20%;
+            width: 600px; height: 600px;
+            background: radial-gradient(circle, rgba(255,255,255,0.07) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        body::after {
+            content: '';
+            position: absolute;
+            bottom: -20%; left: -10%;
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        /* Left Panel */
+        .login-left {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px;
+            color: white;
+        }
+
+        .brand-logo-lg {
+            width: 90px; height: 90px;
+            background: white;
+            border-radius: 22px;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 900;
+            color: #0056A2;
+            font-size: 26px;
+            letter-spacing: -1px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+            margin-bottom: 28px;
+        }
+
+        .login-title {
+            font-size: 38px;
+            font-weight: 800;
+            line-height: 1.15;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .login-subtitle {
+            color: rgba(255,255,255,0.72);
+            text-align: center;
+            font-size: 16px;
+            max-width: 360px;
+            line-height: 1.6;
+        }
+
+        .features-list {
+            list-style: none;
+            margin-top: 40px;
+            padding: 0;
+            width: 100%;
+            max-width: 360px;
+        }
+
+        .features-list li {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: rgba(255,255,255,0.85);
+            font-size: 14px;
+            padding: 8px 0;
+        }
+
+        .feature-icon {
+            width: 32px; height: 32px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 15px;
+            flex-shrink: 0;
+        }
+
+        /* Right Panel */
+        .login-right {
+            width: 480px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 50px;
+            box-shadow: -20px 0 60px rgba(0,0,0,0.25);
+        }
+
+        .login-form-wrapper { width: 100%; max-width: 360px; }
+
+        .login-form-wrapper h2 {
+            font-size: 26px;
+            font-weight: 800;
+            color: #003D7A;
+            margin-bottom: 6px;
+        }
+
+        .login-form-wrapper p {
+            color: #6B7280;
+            font-size: 14px;
+            margin-bottom: 32px;
+        }
+
+        .form-floating .form-control {
+            border: 1.5px solid #D1E3F8;
+            border-radius: 10px;
+            height: 54px;
+            font-size: 15px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .form-floating .form-control:focus {
+            border-color: #0056A2;
+            box-shadow: 0 0 0 3px rgba(0,86,162,0.12);
+        }
+
+        .form-floating label { color: #9CA3AF; font-size: 14px; }
+
+        .input-icon-wrapper {
+            position: relative;
+        }
+
+        .input-icon-wrapper .bi {
+            position: absolute;
+            left: 14px; top: 50%;
+            transform: translateY(-50%);
+            color: #9CA3AF;
+            font-size: 16px;
+            z-index: 10;
+        }
+
+        .input-icon-wrapper .form-control {
+            padding-left: 42px;
+        }
+
+        .btn-login {
+            width: 100%;
+            background: linear-gradient(135deg, #003D7A, #0056A2, #1E7FD8);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 15px;
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 16px rgba(0,86,162,0.3);
+            margin-top: 24px;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 24px rgba(0,86,162,0.4);
+        }
+
+        .alert-error {
+            background: #FEF2F2;
+            border: 1px solid #FECACA;
+            color: #991B1B;
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .stb-footer {
+            margin-top: 40px;
+            text-align: center;
+            color: #9CA3AF;
+            font-size: 12px;
+        }
+
+        .mb-custom { margin-bottom: 16px; }
+        .form-label-custom {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 6px;
+        }
+
+        @media (max-width: 900px) {
+            .login-left { display: none; }
+            .login-right { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-left">
+        <div class="brand-logo-lg">STB</div>
+        <div class="login-title">Bienvenue sur<br>STB Bank RH</div>
+        <div class="login-subtitle">
+            Système de Gestion des Collaborateurs de la Société Tunisienne de Banque
+        </div>
+        <ul class="features-list">
+            <li>
+                <div class="feature-icon"><i class="bi bi-people-fill"></i></div>
+                Gestion complète des collaborateurs
+            </li>
+            <li>
+                <div class="feature-icon"><i class="bi bi-diagram-3-fill"></i></div>
+                Gestion des pôles et départements
+            </li>
+            <li>
+                <div class="feature-icon"><i class="bi bi-calendar-check-fill"></i></div>
+                Suivi et gestion des congés
+            </li>
+            <li>
+                <div class="feature-icon"><i class="bi bi-bar-chart-fill"></i></div>
+                Tableau de bord et statistiques
+            </li>
+        </ul>
+    </div>
+
+    <div class="login-right">
+        <div class="login-form-wrapper">
+            <h2>Connexion</h2>
+            <p>Accédez à votre espace de gestion RH</p>
+
+            {% if error %}
+                <div class="alert-error">
+                    <i class="bi bi-exclamation-circle-fill"></i>
+                    {{ error.messageKey|trans(error.messageData, 'security') }}
+                </div>
+            {% endif %}
+
+            <form action="{{ path('app_login') }}" method="post">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+                <div class="mb-custom">
+                    <label for="email" class="form-label-custom">Adresse email</label>
+                    <div class="input-icon-wrapper">
+                        <i class="bi bi-envelope"></i>
+                        <input
+                            type="email"
+                            id="email"
+                            name="_username"
+                            value="{{ last_username }}"
+                            class="form-control"
+                            placeholder="votre@email.com"
+                            autocomplete="email"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <div class="mb-custom">
+                    <label for="password" class="form-label-custom">Mot de passe</label>
+                    <div class="input-icon-wrapper">
+                        <i class="bi bi-lock"></i>
+                        <input
+                            type="password"
+                            id="password"
+                            name="_password"
+                            class="form-control"
+                            placeholder="••••••••"
+                            autocomplete="current-password"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-login">
+                    <i class="bi bi-shield-check me-2"></i>Se connecter
+                </button>
+            </form>
+
+            <div class="stb-footer">
+                <p>© 2025 STB Bank · Société Tunisienne de Banque</p>
+                <p>Tous droits réservés</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
