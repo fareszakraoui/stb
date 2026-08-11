@@ -43,7 +43,7 @@
                         {label: 'Adresse', value: collaborateur.adresse ?? '—', icon: 'bi-geo-alt'},
                         {label: 'Poste', value: collaborateur.poste ?? '—', icon: 'bi-briefcase'},
                         {label: 'Date de recrutement', value: collaborateur.dateRecrutement ? collaborateur.dateRecrutement|date('d/m/Y') : '—', icon: 'bi-calendar'},
-                        {label: 'Département', value: collaborateur.pole ? collaborateur.pole.nom : '—', icon: 'bi-diagram-3'},
+                       {label: 'Département', value: collaborateur.pole ? collaborateur.pole.nom : '—', icon: 'bi-diagram-3'},
                     ] %}
 
                     {% for f in fields %}

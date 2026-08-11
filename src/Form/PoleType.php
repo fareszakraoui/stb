@@ -15,8 +15,14 @@ class PoleType extends AbstractType
     {
         $builder
             ->add('nom', TextType::class, [
-                'label' => 'Nom du pôle',
-                'attr' => ['class' => 'form-control', 'placeholder' => 'Ex: Direction Générale'],
+                'label' => 'Nom du pôle (Lettres uniquement)',
+                'attr' => [
+                    'class' => 'form-control',
+                    'placeholder' => 'Ex: Direction Générale',
+                    'pattern' => "[a-zA-ZÀ-ÿ\s\'-]+",
+                    'title' => 'Le nom du pôle doit contenir uniquement des lettres',
+                    'required' => 'required',
+                ],
             ])
             ->add('description', TextareaType::class, [
                 'label' => 'Description',

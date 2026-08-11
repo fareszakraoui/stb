@@ -12,14 +12,55 @@
         <div class="stb-card">
             <div class="stb-card-header"><h6><i class="bi bi-calendar-check me-2"></i>Informations de la demande</h6></div>
             <div class="stb-card-body">
-                {{ form_start(form) }}
+
+                {# Info box règles dates #}
+                <div class="alert alert-info d-flex align-items-center gap-2 mb-3 py-2" style="font-size:13px; background:#EBF4FF; border:1px solid #BFD9F5; color:#003D7A; border-radius:8px;">
+                    <i class="bi bi-info-circle-fill fs-5"></i>
+                    <div>
+                        <strong>Contrôle des dates :</strong>
+                        <span class="ms-1">La <strong>Date de début</strong> doit être ≥ à aujourd'hui &nbsp;|&nbsp; La <strong>Date de fin</strong> doit être > à la date de début.</span>
+                    </div>
+                </div>
+
+                {{ form_start(form, {'attr': {'novalidate': 'novalidate', 'id': 'congeForm'}}) }}
                 <div class="row g-3">
-                    <div class="col-12"><div class="mb-2">{{ form_label(form.collaborateur) }}{{ form_widget(form.collaborateur) }}</div></div>
-                    <div class="col-md-6"><div class="mb-2">{{ form_label(form.type) }}{{ form_widget(form.type) }}</div></div>
-                    <div class="col-md-6"><div class="mb-2">{{ form_label(form.statut) }}{{ form_widget(form.statut) }}</div></div>
-                    <div class="col-md-6"><div class="mb-2">{{ form_label(form.dateDebut) }}{{ form_widget(form.dateDebut) }}</div></div>
-                    <div class="col-md-6"><div class="mb-2">{{ form_label(form.dateFin) }}{{ form_widget(form.dateFin) }}</div></div>
-                    <div class="col-12"><div class="mb-2">{{ form_label(form.motif) }}{{ form_widget(form.motif) }}</div></div>
+                    <div class="col-12">
+                        <div class="mb-2">{{ form_label(form.collaborateur) }}{{ form_widget(form.collaborateur) }}</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-2">{{ form_label(form.type) }}{{ form_widget(form.type) }}</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-2">{{ form_label(form.statut) }}{{ form_widget(form.statut) }}</div>
+                    </div>
+
+                    {# DATE DEBUT #}
+                    <div class="col-md-6">
+                        <div class="mb-2">
+                            {{ form_label(form.dateDebut) }}
+                            {{ form_widget(form.dateDebut) }}
+                            {{ form_errors(form.dateDebut) }}
+                            <div id="error-date-debut" class="text-danger mt-1" style="font-size:12px; display:none;">
+                                <i class="bi bi-exclamation-triangle me-1"></i>La date de début doit être <strong>≥ à aujourd'hui</strong>.
+                            </div>
+                        </div>
+                    </div>
+
+                    {# DATE FIN #}
+                    <div class="col-md-6">
+                        <div class="mb-2">
+                            {{ form_label(form.dateFin) }}
+                            {{ form_widget(form.dateFin) }}
+                            {{ form_errors(form.dateFin) }}
+                            <div id="error-date-fin" class="text-danger mt-1" style="font-size:12px; display:none;">
+                                <i class="bi bi-exclamation-triangle me-1"></i>La date de fin doit être <strong>> à la date de début</strong>.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="mb-2">{{ form_label(form.motif) }}{{ form_widget(form.motif) }}</div>
+                    </div>
                 </div>
                 <hr style="border-color:#EBF4FF;margin:20px 0;">
                 <div class="d-flex gap-3">
@@ -31,4 +72,63 @@
         </div>
     </div>
 </div>
+
+<script>
+(function() {
+    const todayStr = new Date().toISOString().split('T')[0];
+
+    const debutInput = document.getElementById('conge_dateDebut');
+    const finInput   = document.getElementById('conge_dateFin');
+    const errDebut   = document.getElementById('error-date-debut');
+    const errFin     = document.getElementById('error-date-fin');
+
+    function validateDebut() {
+        if (!debutInput.value) return true;
+        if (debutInput.value < todayStr) {
+            debutInput.classList.add('is-invalid');
+            errDebut.style.display = 'block';
+            return false;
+        }
+        debutInput.classList.remove('is-invalid');
+        errDebut.style.display = 'none';
+        // Mettre à jour le min de dateFin
+        finInput.setAttribute('min', debutInput.value);
+        return true;
+    }
+
+    function validateFin() {
+        if (!finInput.value) return true;
+        if (debutInput.value && finInput.value <= debutInput.value) {
+            finInput.classList.add('is-invalid');
+            errFin.style.display = 'block';
+            return false;
+        }
+        finInput.classList.remove('is-invalid');
+        errFin.style.display = 'none';
+        return true;
+    }
+
+    if (debutInput) {
+        debutInput.addEventListener('change', function() {
+            validateDebut();
+            validateFin();
+        });
+    }
+    if (finInput) {
+        finInput.addEventListener('change', validateFin);
+    }
+
+    // Valider au submit
+    const form = document.getElementById('congeForm');
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            const okDebut = validateDebut();
+            const okFin   = validateFin();
+            if (!okDebut || !okFin) {
+                e.preventDefault();
+            }
+        });
+    }
+})();
+</script>
 {% endblock %}

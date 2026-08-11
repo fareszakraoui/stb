@@ -3,14 +3,82 @@
 {% block title %}Nouveau Collaborateur - STB Bank RH{% endblock %}
 {% block page_title %}Nouveau Collaborateur{% endblock %}
 
+{% block stylesheets %}
+<style>
+.field-group { position: relative; }
+.voice-btn {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #9CA3AF;
+    font-size: 16px;
+    padding: 4px;
+    border-radius: 6px;
+    transition: color 0.2s;
+    z-index: 5;
+}
+.voice-btn:hover { color: #0056A2; }
+.voice-btn.listening {
+    color: #EF4444;
+    animation: pulse-mic 1s infinite;
+}
+@keyframes pulse-mic {
+    0%, 100% { transform: translateY(-50%) scale(1); }
+    50% { transform: translateY(-50%) scale(1.2); }
+}
+.maps-suggestions {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0; right: 0;
+    background: white;
+    border: 1.5px solid #D1E3F8;
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0,86,162,0.12);
+    z-index: 1000;
+    max-height: 220px;
+    overflow-y: auto;
+    display: none;
+}
+.maps-suggestion-item {
+    padding: 10px 14px;
+    cursor: pointer;
+    font-size: 13px;
+    color: #374151;
+    border-bottom: 1px solid #F1F5F9;
+    transition: background 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.maps-suggestion-item:last-child { border-bottom: none; }
+.maps-suggestion-item:hover { background: #EBF4FF; color: #003D7A; }
+.maps-suggestion-item i { color: #0056A2; flex-shrink: 0; }
+.form-control.is-invalid-custom {
+    border-color: #EF4444;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23ef4444'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath stroke-linejoin='round' d='M5.8 3.6h.4L6 6.5z'/%3e%3ccircle cx='6' cy='8.2' r='.6' fill='%23ef4444' stroke='none'/%3e%3c/svg%3e");
+}
+.field-hint { font-size: 11px; color: #9CA3AF; margin-top: 3px; }
+.validation-msg { font-size: 12px; color: #EF4444; margin-top: 3px; display:none; }
+</style>
+{% endblock %}
+
 {% block body %}
 <div class="page-header">
     <div>
         <h4><i class="bi bi-person-plus me-2" style="color:#0056A2;"></i>Ajouter un collaborateur</h4>
     </div>
-    <a href="{{ path('app_collaborateur_index') }}" class="btn-stb-outline">
-        <i class="bi bi-arrow-left"></i> Retour
-    </a>
+    <div class="d-flex gap-2">
+        <a href="{{ path('app_collaborateur_batch_new') }}" class="btn-stb-outline">
+            <i class="bi bi-people-fill me-1"></i> Ajout Multiple
+        </a>
+        <a href="{{ path('app_collaborateur_index') }}" class="btn-stb-outline">
+            <i class="bi bi-arrow-left"></i> Retour
+        </a>
+    </div>
 </div>
 
 <div class="row justify-content-center">
@@ -20,39 +88,67 @@
                 <h6><i class="bi bi-person-badge me-2"></i>Informations du collaborateur</h6>
             </div>
             <div class="stb-card-body">
-                {{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
+                {{ form_start(form, {'attr': {'novalidate': 'novalidate', 'id': 'singleCollabForm'}}) }}
                 <div class="row g-3">
                     <div class="col-md-6">
-                        <div class="mb-3">
+                        <div class="mb-3 field-group">
                             {{ form_label(form.matricule) }}
                             {{ form_widget(form.matricule) }}
                             {{ form_errors(form.matricule) }}
                         </div>
                     </div>
                     <div class="col-md-6">
-                        <div class="mb-3">
+                        <div class="mb-3 field-group">
                             {{ form_label(form.poste) }}
                             {{ form_widget(form.poste) }}
+                            <button type="button" class="voice-btn" data-target="collaborateur_poste" title="Dicter le poste">
+                                <i class="bi bi-mic"></i>
+                            </button>
                         </div>
                     </div>
                     <div class="col-md-6">
-                        <div class="mb-3">
+                        <div class="mb-3 field-group">
                             {{ form_label(form.nom) }}
                             {{ form_widget(form.nom) }}
                             {{ form_errors(form.nom) }}
+                            <button type="button" class="voice-btn" data-target="collaborateur_nom" title="Dicter le nom">
+                                <i class="bi bi-mic"></i>
+                            </button>
+                            <div class="field-hint">Lettres uniquement (pas de chiffres)</div>
+                            <div class="validation-msg" id="nom-error"><i class="bi bi-exclamation-triangle-fill me-1"></i> Le nom ne doit contenir que des lettres.</div>
                         </div>
                     </div>
                     <div class="col-md-6">
-                        <div class="mb-3">
+                        <div class="mb-3 field-group">
                             {{ form_label(form.prenom) }}
                             {{ form_widget(form.prenom) }}
                             {{ form_errors(form.prenom) }}
+                            <button type="button" class="voice-btn" data-target="collaborateur_prenom" title="Dicter le prénom">
+                                <i class="bi bi-mic"></i>
+                            </button>
+                            <div class="field-hint">Lettres uniquement (pas de chiffres)</div>
+                            <div class="validation-msg" id="prenom-error"><i class="bi bi-exclamation-triangle-fill me-1"></i> Le prénom ne doit contenir que des lettres.</div>
                         </div>
                     </div>
                     <div class="col-md-6">
-                        <div class="mb-3">
+                        <div class="mb-3 field-group">
                             {{ form_label(form.telephone) }}
                             {{ form_widget(form.telephone) }}
+                            {{ form_errors(form.telephone) }}
+                            <button type="button" class="voice-btn" data-target="collaborateur_telephone" title="Dicter le téléphone">
+                                <i class="bi bi-mic"></i>
+                            </button>
+                            <div class="field-hint">Exactement 8 chiffres (ex: 20123456)</div>
+                            <div class="validation-msg" id="tel-error"><i class="bi bi-exclamation-triangle-fill me-1"></i> Le téléphone doit contenir exactement 8 chiffres.</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3 field-group">
+                            {{ form_label(form.email) }}
+                            {{ form_widget(form.email) }}
+                            {{ form_errors(form.email) }}
+                            <div class="field-hint">Email professionnel du collaborateur (pour les notifications)</div>
+                            <div class="validation-msg" id="email-error"><i class="bi bi-exclamation-triangle-fill me-1"></i> Adresse email invalide.</div>
                         </div>
                     </div>
                     <div class="col-md-6">
@@ -62,9 +158,11 @@
                         </div>
                     </div>
                     <div class="col-12">
-                        <div class="mb-3">
+                        <div class="mb-3 field-group" style="position:relative;">
                             {{ form_label(form.adresse) }}
                             {{ form_widget(form.adresse) }}
+                            <div class="maps-suggestions" id="maps-suggestions"></div>
+                            <div class="field-hint"><i class="bi bi-geo-alt me-1" style="color:#0056A2;"></i>Saisir pour auto-compléter l'adresse via Google Maps</div>
                         </div>
                     </div>
                     <div class="col-md-6">
@@ -93,4 +191,147 @@
         </div>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // ===== VALIDATION EN TEMPS RÉEL =====
+    const lettersOnly = /^[a-zA-ZÀ-ÿ\s'-]+$/u;
+
+    function validateField(inputId, errorId, regex, required = false) {
+        const input = document.getElementById(inputId);
+        const errorEl = document.getElementById(errorId);
+        if (!input || !errorEl) return;
+        input.addEventListener('input', function() {
+            const val = this.value.trim();
+            if (val === '' && !required) {
+                this.classList.remove('is-invalid-custom');
+                errorEl.style.display = 'none';
+            } else if (val !== '' && !regex.test(val)) {
+                this.classList.add('is-invalid-custom');
+                errorEl.style.display = 'block';
+            } else {
+                this.classList.remove('is-invalid-custom');
+                errorEl.style.display = 'none';
+            }
+        });
+    }
+
+    validateField('collaborateur_nom',   'nom-error',    lettersOnly);
+    validateField('collaborateur_prenom','prenom-error', lettersOnly);
+    validateField('collaborateur_telephone', 'tel-error', /^[0-9]{8}$/);
+
+    const emailInput = document.getElementById('collaborateur_email');
+    const emailError = document.getElementById('email-error');
+    if (emailInput && emailError) {
+        emailInput.addEventListener('input', function() {
+            const val = this.value.trim();
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (val === '') {
+                this.classList.remove('is-invalid-custom');
+                emailError.style.display = 'none';
+            } else if (!emailRegex.test(val)) {
+                this.classList.add('is-invalid-custom');
+                emailError.style.display = 'block';
+            } else {
+                this.classList.remove('is-invalid-custom');
+                emailError.style.display = 'none';
+            }
+        });
+    }
+
+    // ===== GOOGLE MAPS AUTOCOMPLETE (Nominatim OpenStreetMap - sans clé) =====
+    const adresseInput = document.getElementById('collaborateur_adresse');
+    const suggestionBox = document.getElementById('maps-suggestions');
+    let searchTimeout = null;
+
+    if (adresseInput && suggestionBox) {
+        adresseInput.addEventListener('input', function() {
+            const query = this.value.trim();
+            clearTimeout(searchTimeout);
+            if (query.length < 3) {
+                suggestionBox.style.display = 'none';
+                return;
+            }
+            searchTimeout = setTimeout(() => {
+                fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=5&countrycodes=tn&addressdetails=1`, {
+                    headers: { 'Accept-Language': 'fr' }
+                })
+                .then(r => r.json())
+                .then(results => {
+                    suggestionBox.innerHTML = '';
+                    if (results.length === 0) {
+                        suggestionBox.style.display = 'none';
+                        return;
+                    }
+                    results.forEach(place => {
+                        const item = document.createElement('div');
+                        item.className = 'maps-suggestion-item';
+                        item.innerHTML = `<i class="bi bi-geo-alt-fill"></i><span>${place.display_name}</span>`;
+                        item.addEventListener('click', () => {
+                            adresseInput.value = place.display_name;
+                            suggestionBox.style.display = 'none';
+                        });
+                        suggestionBox.appendChild(item);
+                    });
+                    suggestionBox.style.display = 'block';
+                })
+                .catch(() => { suggestionBox.style.display = 'none'; });
+            }, 400);
+        });
+
+        document.addEventListener('click', function(e) {
+            if (!adresseInput.contains(e.target) && !suggestionBox.contains(e.target)) {
+                suggestionBox.style.display = 'none';
+            }
+        });
+    }
+
+    // ===== RECONNAISSANCE VOCALE (micro) =====
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    document.querySelectorAll('.voice-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            if (!SpeechRecognition) {
+                alert('La reconnaissance vocale n\'est pas prise en charge par ce navigateur. Veuillez utiliser Google Chrome ou Microsoft Edge.');
+                return;
+            }
+            const targetId = this.getAttribute('data-target');
+            const targetInput = document.getElementById(targetId);
+            if (!targetInput) return;
+
+            try {
+                const recognition = new SpeechRecognition();
+                recognition.lang = 'fr-FR';
+                recognition.continuous = false;
+                recognition.interimResults = false;
+
+                btn.classList.add('listening');
+
+                recognition.start();
+
+                recognition.onresult = (event) => {
+                    const transcript = event.results[0][0].transcript;
+                    targetInput.value = transcript;
+                    targetInput.dispatchEvent(new Event('input'));
+                };
+                recognition.onend = () => {
+                    btn.classList.remove('listening');
+                };
+                recognition.onerror = (event) => {
+                    console.warn('Speech error:', event.error);
+                    btn.classList.remove('listening');
+                    if (event.error === 'not-allowed') {
+                        alert('Accès au micro refusé. Veuillez accorder la permission dans la barre d\'adresse du navigateur.');
+                    } else if (event.error === 'no-speech') {
+                        alert('Aucun son détecté. Parlez plus près du micro.');
+                    }
+                };
+            } catch (err) {
+                console.error(err);
+                alert('Erreur micro : ' + err.message);
+            }
+        });
+    });
+});
+</script>
 {% endblock %}

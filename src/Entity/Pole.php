@@ -18,7 +18,11 @@ class Pole
     private ?int $id = null;
 
     #[ORM\Column(length: 100)]
-    #[Assert\NotBlank(message: 'Le nom du pôle est obligatoire')]
+    #[Assert\NotBlank(message: 'Le nom du pôle est obligatoire.')]
+    #[Assert\Regex(
+        pattern: '/^[a-zA-ZÀ-ÿ\s\'-]+$/u',
+        message: 'Le nom du pôle ne doit contenir que des lettres (pas de chiffres ni de symboles).'
+    )]
     private ?string $nom = null;
 
     #[ORM\Column(length: 255, nullable: true)]

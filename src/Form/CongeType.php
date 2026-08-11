@@ -16,6 +16,8 @@ class CongeType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
+        $today = (new \DateTime('today'))->format('Y-m-d');
+
         $builder
             ->add('collaborateur', EntityType::class, [
                 'class' => Collaborateur::class,
@@ -35,14 +37,22 @@ class CongeType extends AbstractType
                 'attr' => ['class' => 'form-select'],
             ])
             ->add('dateDebut', DateType::class, [
-                'label' => 'Date de début',
+                'label' => 'Date de début (≥ aujourd\'hui)',
                 'widget' => 'single_text',
-                'attr' => ['class' => 'form-control'],
+                'attr' => [
+                    'class' => 'form-control',
+                    'id' => 'conge_dateDebut',
+                    'min' => $today,
+                ],
             ])
             ->add('dateFin', DateType::class, [
-                'label' => 'Date de fin',
+                'label' => 'Date de fin (> date début)',
                 'widget' => 'single_text',
-                'attr' => ['class' => 'form-control'],
+                'attr' => [
+                    'class' => 'form-control',
+                    'id' => 'conge_dateFin',
+                    'min' => $today,
+                ],
             ])
             ->add('statut', ChoiceType::class, [
                 'label' => 'Statut',

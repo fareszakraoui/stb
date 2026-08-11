@@ -2,6 +2,67 @@
 {% block title %}Modifier Pôle - STB Bank RH{% endblock %}
 {% block page_title %}Modifier Pôle{% endblock %}
 
+{% block stylesheets %}
+<style>
+.ai-wand-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    background: linear-gradient(135deg, #0056A2, #1E7FD8);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 2px 8px rgba(0,86,162,0.3);
+}
+.ai-wand-btn:hover { background: linear-gradient(135deg, #003D7A, #0056A2); transform: translateY(-1px); }
+.ai-wand-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.ai-wand-btn .spinner-mini {
+    width: 14px; height: 14px;
+    border: 2px solid rgba(255,255,255,0.4);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    display: none;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.desc-box-wrapper { position: relative; }
+.voice-btn-pole {
+    position: absolute;
+    right: 8px;
+    bottom: 10px;
+    background: #EBF4FF;
+    border: 1px solid #D1E3F8;
+    cursor: pointer;
+    color: #0056A2;
+    font-size: 16px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+.voice-btn-pole:hover { background: #0056A2; color: white; }
+.voice-btn-pole.listening {
+    background: #EF4444 !important;
+    color: white !important;
+    border-color: #EF4444 !important;
+    animation: pulse-mic 1s infinite;
+}
+@keyframes pulse-mic {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+.ai-hint { font-size: 12px; color: #0056A2; margin-top: 4px; display: flex; align-items: center; gap: 4px; }
+.nom-invalid-msg { font-size: 12px; color: #EF4444; margin-top: 3px; display:none; }
+</style>
+{% endblock %}
+
 {% block body %}
 <div class="page-header">
     <h4><i class="bi bi-pencil-square me-2" style="color:#0056A2;"></i>Modifier : {{ pole.nom }}</h4>
@@ -12,10 +73,37 @@
         <div class="stb-card">
             <div class="stb-card-header"><h6><i class="bi bi-diagram-2 me-2"></i>Modifier le Pôle</h6></div>
             <div class="stb-card-body">
-                {{ form_start(form) }}
-                <div class="mb-3">{{ form_label(form.nom) }}{{ form_widget(form.nom) }}{{ form_errors(form.nom) }}</div>
-                <div class="mb-3">{{ form_label(form.description) }}{{ form_widget(form.description) }}</div>
-                <div class="d-flex gap-3">
+                {{ form_start(form, {'attr': {'novalidate': 'novalidate', 'id': 'poleForm'}}) }}
+                <div class="mb-3" style="position:relative;">
+                    {{ form_label(form.nom) }}
+                    {{ form_widget(form.nom) }}
+                    {{ form_errors(form.nom) }}
+                    <div class="nom-invalid-msg" id="nom-pole-error"><i class="bi bi-exclamation-triangle-fill me-1"></i> Le nom du pôle ne doit contenir que des lettres.</div>
+                    <div class="text-muted mt-1" style="font-size: 11px;">Lettres uniquement (pas de chiffres ni de symboles)</div>
+                </div>
+                <div class="mb-3">
+                    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+                        {{ form_label(form.description) }}
+                        <div style="display:flex;gap:8px;align-items:center;">
+                            <button type="button" class="ai-wand-btn" id="ai-generate-btn" title="Générer description avec IA">
+                                <span class="spinner-mini" id="ai-spinner"></span>
+                                <i class="bi bi-magic" id="ai-wand-icon"></i>
+                                <span id="ai-btn-text">Baguette IA</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="desc-box-wrapper">
+                        {{ form_widget(form.description, {'attr': {'id': 'pole_description', 'rows': 4}}) }}
+                        <button type="button" class="voice-btn-pole" id="mic-desc-btn" title="Dicter la description">
+                            <i class="bi bi-mic-fill" id="mic-icon"></i>
+                            <span style="font-size:12px;font-weight:600;" id="mic-text">Micro</span>
+                        </button>
+                    </div>
+                    <div class="ai-hint">
+                        <i class="bi bi-stars"></i> Cliquez sur <strong>"Baguette IA"</strong> pour générer la description en fonction du nom.
+                    </div>
+                </div>
+                <div class="d-flex gap-3 mt-3">
                     <button type="submit" class="btn-stb-primary"><i class="bi bi-check-lg"></i> Mettre à jour</button>
                     <a href="{{ path('app_pole_index') }}" class="btn-stb-outline">Annuler</a>
                 </div>
@@ -24,4 +112,157 @@
         </div>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const nomInput   = document.getElementById('pole_nom');
+    const descInput  = document.getElementById('pole_description');
+    const aiBtn      = document.getElementById('ai-generate-btn');
+    const aiSpinner  = document.getElementById('ai-spinner');
+    const aiBtnText  = document.getElementById('ai-btn-text');
+    const wandIcon   = document.getElementById('ai-wand-icon');
+    const nomError   = document.getElementById('nom-pole-error');
+    const micDescBtn = document.getElementById('mic-desc-btn');
+    const micIcon    = document.getElementById('mic-icon');
+    const micText    = document.getElementById('mic-text');
+
+    const lettersOnly = /^[a-zA-ZÀ-ÿ\s'-]+$/u;
+    if (nomInput && nomError) {
+        nomInput.addEventListener('input', function() {
+            const val = this.value.trim();
+            if (val !== '' && !lettersOnly.test(val)) {
+                this.classList.add('is-invalid'); nomError.style.display = 'block';
+            } else {
+                this.classList.remove('is-invalid'); nomError.style.display = 'none';
+            }
+        });
+    }
+
+    // ===== Baguette IA =====
+    if (aiBtn && nomInput && descInput) {
+        aiBtn.addEventListener('click', async function() {
+            const nomPole = nomInput.value.trim();
+            if (!nomPole) { alert('Veuillez d\'abord saisir le nom du pôle.'); nomInput.focus(); return; }
+
+            aiBtn.disabled = true;
+            if (wandIcon) wandIcon.style.display = 'none';
+            aiSpinner.style.display = 'inline-block';
+            aiBtnText.textContent = 'Génération...';
+
+            try {
+                const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': '',
+                        'HTTP-Referer': window.location.origin,
+                        'X-Title': 'STB Bank RH'
+                    },
+                    body: JSON.stringify({
+                        model: 'openai/gpt-oss-20b:free',
+                        messages: [
+                            {
+                                role: 'system',
+                                content: 'Tu es un expert RH pour STB Bank (Société Tunisienne de Banque). Génère une description professionnelle et concise (2-3 phrases) pour un département/pôle bancaire en français. Présente la mission, les responsabilités et l\'importance du pôle.'
+                            },
+                            { role: 'user', content: `Génère une description pour le pôle bancaire : "${nomPole}"` }
+                        ],
+                        max_tokens: 200,
+                        temperature: 0.7
+                    })
+                });
+
+                if (!response.ok) { const err = await response.json(); throw new Error(err.error?.message || 'Erreur API'); }
+                const data = await response.json();
+                const description = data.choices?.[0]?.message?.content?.trim();
+                if (description) {
+                    descInput.value = description;
+                    descInput.style.borderColor = '#0056A2';
+                    setTimeout(() => { descInput.style.borderColor = ''; }, 2000);
+                } else { throw new Error('Réponse vide'); }
+            } catch (error) {
+                console.error(error);
+                alert('Erreur IA : ' + error.message);
+            } finally {
+                aiBtn.disabled = false;
+                aiSpinner.style.display = 'none';
+                if (wandIcon) wandIcon.style.display = 'inline-block';
+                aiBtnText.textContent = 'Baguette IA';
+            }
+        });
+    }
+
+    // ===== Fonction de reconnaissance vocale =====
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    function activateVoice(button, targetInput) {
+        if (!SpeechRecognition) {
+            alert('La reconnaissance vocale n\'est pas prise en charge par ce navigateur. Utilisez Google Chrome ou Microsoft Edge.');
+            return;
+        }
+
+        try {
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'fr-FR';
+            recognition.continuous = false;
+            recognition.interimResults = false;
+
+            button.classList.add('listening');
+            if (micText) micText.textContent = 'Écoute...';
+
+            recognition.start();
+
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                if (targetInput.tagName === 'TEXTAREA') {
+                    targetInput.value += (targetInput.value ? ' ' : '') + transcript;
+                } else {
+                    targetInput.value = transcript;
+                }
+                targetInput.dispatchEvent(new Event('input'));
+            };
+
+            recognition.onerror = (event) => {
+                console.warn('Speech Recognition error:', event.error);
+                button.classList.remove('listening');
+                if (micText) micText.textContent = 'Micro';
+                if (event.error === 'not-allowed') {
+                    alert('Accès au micro refusé. Veuillez autoriser l\'accès au microphone dans la barre d\'adresse du navigateur.');
+                } else if (event.error === 'no-speech') {
+                    alert('Aucun son détecté. Parlez plus fort ou rapprochez-vous du micro.');
+                }
+            };
+
+            recognition.onend = () => {
+                button.classList.remove('listening');
+                if (micText) micText.textContent = 'Micro';
+            };
+        } catch (e) {
+            console.error('Error starting speech recognition:', e);
+            alert('Impossible de démarrer le micro : ' + e.message);
+        }
+    }
+
+    if (micDescBtn && descInput) {
+        micDescBtn.addEventListener('click', function() {
+            activateVoice(this, descInput);
+        });
+    }
+
+    if (nomInput) {
+        const nomWrapper = nomInput.parentElement;
+        const micNomBtn = document.createElement('button');
+        micNomBtn.type = 'button';
+        micNomBtn.title = 'Dicter le nom';
+        micNomBtn.style.cssText = 'position:absolute;right:8px;top:34px;background:#EBF4FF;border:1px solid #D1E3F8;cursor:pointer;color:#0056A2;font-size:14px;padding:3px 8px;border-radius:6px;';
+        micNomBtn.innerHTML = '<i class="bi bi-mic-fill"></i>';
+        nomWrapper.style.position = 'relative';
+        nomWrapper.appendChild(micNomBtn);
+
+        micNomBtn.addEventListener('click', function() {
+            activateVoice(this, nomInput);
+        });
+    }
+});
+</script>
 {% endblock %}

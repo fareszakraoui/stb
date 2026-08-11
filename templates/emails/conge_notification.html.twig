@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notification Congé - STB Bank</title>
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #f0f4f8; min-height: 100vh; }
+        .email-wrapper { max-width: 620px; margin: 30px auto; }
+        .email-header {
+            background: linear-gradient(135deg, #003D7A 0%, #0056A2 50%, #1E7FD8 100%);
+            padding: 36px 40px;
+            border-radius: 12px 12px 0 0;
+            text-align: center;
+        }
+        .email-header .logo-box {
+            display: inline-block;
+            background: white;
+            border-radius: 12px;
+            padding: 10px 20px;
+            margin-bottom: 18px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .email-header .logo-text {
+            font-size: 26px;
+            font-weight: 900;
+            color: #0056A2;
+            letter-spacing: -1px;
+        }
+        .email-header h1 {
+            color: white;
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .email-header p {
+            color: rgba(255,255,255,0.75);
+            font-size: 14px;
+        }
+        .email-body {
+            background: white;
+            padding: 40px;
+        }
+        .greeting {
+            font-size: 17px;
+            font-weight: 600;
+            color: #003D7A;
+            margin-bottom: 16px;
+        }
+        .intro-text {
+            font-size: 14px;
+            color: #4B5563;
+            line-height: 1.7;
+            margin-bottom: 28px;
+        }
+        .status-banner {
+            padding: 20px 28px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 30px;
+            border-left: 5px solid;
+        }
+        .status-banner.approved {
+            background: linear-gradient(135deg, #ECFDF5, #D1FAE5);
+            border-color: #10B981;
+        }
+        .status-banner.refused {
+            background: linear-gradient(135deg, #FEF2F2, #FEE2E2);
+            border-color: #EF4444;
+        }
+        .status-banner.pending {
+            background: linear-gradient(135deg, #FFFBEB, #FEF3C7);
+            border-color: #F59E0B;
+        }
+        .status-icon {
+            font-size: 36px;
+            margin-bottom: 8px;
+        }
+        .status-banner.approved .status-icon { color: #10B981; }
+        .status-banner.refused .status-icon { color: #EF4444; }
+        .status-banner.pending .status-icon { color: #F59E0B; }
+
+        .status-label {
+            font-size: 18px;
+            font-weight: 800;
+        }
+        .status-banner.approved .status-label { color: #065F46; }
+        .status-banner.refused .status-label { color: #991B1B; }
+        .status-banner.pending .status-label { color: #92400E; }
+        .status-sub {
+            font-size: 13px;
+            margin-top: 4px;
+        }
+        .status-banner.approved .status-sub { color: #047857; }
+        .status-banner.refused .status-sub { color: #B91C1C; }
+        .status-banner.pending .status-sub { color: #B45309; }
+
+        .details-card {
+            background: #F8FAFF;
+            border: 1.5px solid #D1E3F8;
+            border-radius: 10px;
+            padding: 24px;
+            margin-bottom: 28px;
+        }
+        .details-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #0056A2;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #D1E3F8;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+        .detail-item { }
+        .detail-label {
+            font-size: 11px;
+            color: #9CA3AF;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 3px;
+        }
+        .detail-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: #003D7A;
+        }
+        .detail-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            background: #EBF4FF;
+            color: #0056A2;
+        }
+
+        .cta-section { text-align: center; margin-bottom: 30px; }
+        .cta-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #0056A2, #1E7FD8);
+            color: white !important;
+            text-decoration: none;
+            padding: 13px 32px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 14px;
+            box-shadow: 0 4px 12px rgba(0,86,162,0.3);
+        }
+
+        .note-box {
+            background: #EBF4FF;
+            border-radius: 8px;
+            padding: 16px 20px;
+            margin-bottom: 28px;
+            font-size: 13px;
+            color: #374151;
+            line-height: 1.7;
+        }
+        .note-box strong { color: #0056A2; }
+
+        .email-footer {
+            background: #F8FAFF;
+            border-top: 1px solid #D1E3F8;
+            padding: 28px 40px;
+            border-radius: 0 0 12px 12px;
+            text-align: center;
+        }
+        .footer-logo { font-size: 16px; font-weight: 800; color: #0056A2; margin-bottom: 6px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .footer-tagline { font-size: 12px; color: #9CA3AF; margin-bottom: 16px; }
+        .footer-divider {
+            height: 1px;
+            background: #D1E3F8;
+            margin: 16px 0;
+        }
+        .footer-links { font-size: 12px; color: #6B7280; }
+        .footer-note { font-size: 11px; color: #9CA3AF; margin-top: 12px; line-height: 1.6; }
+    </style>
+</head>
+<body>
+<div class="email-wrapper">
+    <!-- HEADER -->
+    <div class="email-header">
+        <div class="logo-box">
+            <div class="logo-text">STB BANK</div>
+        </div>
+        <h1><i class="bi bi-clipboard-check"></i> Notification de Congé</h1>
+        <p>Système de Gestion des Ressources Humaines</p>
+    </div>
+
+    <!-- BODY -->
+    <div class="email-body">
+        <div class="greeting">Bonjour {{ collaborateur.prenom }} {{ collaborateur.nom }},</div>
+
+        <p class="intro-text">
+            Nous vous informons que votre demande de congé a fait l'objet d'une décision.
+            Veuillez trouver ci-dessous le récapitulatif de votre demande et son statut actuel.
+        </p>
+
+        <!-- STATUS BANNER -->
+        {% if conge.statut == 'Approuvé' %}
+        <div class="status-banner approved">
+            <div class="status-icon"><i class="bi bi-check-circle-fill"></i></div>
+            <div class="status-label">Demande Approuvée</div>
+            <div class="status-sub">Votre congé a été validé par la direction RH</div>
+        </div>
+        {% elseif conge.statut == 'Refusé' %}
+        <div class="status-banner refused">
+            <div class="status-icon"><i class="bi bi-x-circle-fill"></i></div>
+            <div class="status-label">Demande Refusée</div>
+            <div class="status-sub">Veuillez contacter votre responsable RH pour plus d'informations</div>
+        </div>
+        {% else %}
+        <div class="status-banner pending">
+            <div class="status-icon"><i class="bi bi-hourglass-split"></i></div>
+            <div class="status-label">En Attente de Validation</div>
+            <div class="status-sub">Votre demande est en cours d'examen</div>
+        </div>
+        {% endif %}
+
+        <!-- DETAILS CARD -->
+        <div class="details-card">
+            <div class="details-title"><i class="bi bi-info-circle-fill"></i> Détails de la demande</div>
+            <div class="details-grid">
+                <div class="detail-item">
+                    <div class="detail-label">Collaborateur</div>
+                    <div class="detail-value">{{ collaborateur.prenom }} {{ collaborateur.nom }}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Matricule</div>
+                    <div class="detail-value">{{ collaborateur.matricule }}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Type de congé</div>
+                    <div class="detail-value"><span class="detail-badge">{{ conge.type }}</span></div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Durée</div>
+                    <div class="detail-value">{{ conge.nombreJours }} jour(s)</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Date de début</div>
+                    <div class="detail-value">{{ conge.dateDebut|date('d/m/Y') }}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Date de fin</div>
+                    <div class="detail-value">{{ conge.dateFin|date('d/m/Y') }}</div>
+                </div>
+                {% if conge.motif %}
+                <div class="detail-item" style="grid-column: 1 / -1;">
+                    <div class="detail-label">Motif</div>
+                    <div class="detail-value" style="font-weight:400;color:#374151;">{{ conge.motif }}</div>
+                </div>
+                {% endif %}
+                <div class="detail-item">
+                    <div class="detail-label">Statut final</div>
+                    <div class="detail-value">
+                        {% if conge.statut == 'Approuvé' %}
+                        <span style="color:#059669;font-weight:700;"><i class="bi bi-check-circle-fill me-1"></i> {{ conge.statut }}</span>
+                        {% elseif conge.statut == 'Refusé' %}
+                        <span style="color:#DC2626;font-weight:700;"><i class="bi bi-x-circle-fill me-1"></i> {{ conge.statut }}</span>
+                        {% else %}
+                        <span style="color:#D97706;font-weight:700;"><i class="bi bi-hourglass-split me-1"></i> {{ conge.statut }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Département</div>
+                    <div class="detail-value">{{ collaborateur.pole ? collaborateur.pole.nom : '—' }}</div>
+                </div>
+            </div>
+        </div>
+
+        {% if conge.statut == 'Approuvé' %}
+        <div class="note-box">
+            <strong><i class="bi bi-journal-text me-1"></i> Note :</strong> Votre congé a bien été planifié dans le système.
+            Pensez à organiser la passation de vos dossiers avant votre départ.
+            Pour toute question, contactez le service RH.
+        </div>
+        {% elseif conge.statut == 'Refusé' %}
+        <div class="note-box">
+            <strong><i class="bi bi-journal-text me-1"></i> Note :</strong> Votre demande n'a pas pu être accordée pour le moment.
+            Vous pouvez soumettre une nouvelle demande à des dates différentes ou prendre contact
+            directement avec votre responsable RH pour en discuter.
+        </div>
+        {% endif %}
+
+    </div>
+
+    <!-- FOOTER -->
+    <div class="email-footer">
+        <div class="footer-logo"><i class="bi bi-bank"></i> STB BANK</div>
+        <div class="footer-tagline">Société Tunisienne de Banque — Gestion des Ressources Humaines</div>
+        <div class="footer-divider"></div>
+        <div class="footer-links">
+            Siège social : Avenue Hédi Nouira, Tunis 1001, Tunisie
+        </div>
+        <div class="footer-note">
+            Cet email a été généré automatiquement par le système RH de STB Bank.<br>
+            Merci de ne pas répondre directement à cet email.
+            Pour toute question, contactez <strong>rh@stb.com.tn</strong>
+        </div>
+    </div>
+</div>
+</body>
+</html>

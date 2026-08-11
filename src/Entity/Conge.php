@@ -6,6 +6,7 @@ use App\Repository\CongeRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 #[ORM\Entity(repositoryClass: CongeRepository::class)]
 #[ORM\Table(name: 'conge')]
@@ -18,14 +19,19 @@ class Conge
 
     #[ORM\ManyToOne(inversedBy: 'conges', targetEntity: Collaborateur::class)]
     #[ORM\JoinColumn(nullable: false)]
+    #[Assert\NotNull(message: 'Le collaborateur est obligatoire.')]
     private ?Collaborateur $collaborateur = null;
 
     #[ORM\Column(type: Types::DATE_MUTABLE)]
-    #[Assert\NotBlank]
+    #[Assert\NotBlank(message: 'La date de début est obligatoire.')]
+    #[Assert\GreaterThanOrEqual(
+        value: 'today',
+        message: 'La date de début doit être supérieure ou égale au présent (aujourd\'hui).'
+    )]
     private ?\DateTimeInterface $dateDebut = null;
 
     #[ORM\Column(type: Types::DATE_MUTABLE)]
-    #[Assert\NotBlank]
+    #[Assert\NotBlank(message: 'La date de fin est obligatoire.')]
     private ?\DateTimeInterface $dateFin = null;
 
     #[ORM\Column(length: 100)]
@@ -36,6 +42,31 @@ class Conge
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $motif = null;
+
+    #[Assert\Callback]
+    public function validateDates(ExecutionContextInterface $context, mixed $payload): void
+    {
+        $today = new \DateTime('today');
+
+        if ($this->dateDebut !== null) {
+            $dateDebutOnly = (clone $this->dateDebut)->setTime(0, 0, 0);
+            if ($dateDebutOnly < $today) {
+                $context->buildViolation('La date de début doit être supérieure ou égale au présent (aujourd\'hui).')
+                    ->atPath('dateDebut')
+                    ->addViolation();
+            }
+        }
+
+        if ($this->dateDebut !== null && $this->dateFin !== null) {
+            $dateDebutOnly = (clone $this->dateDebut)->setTime(0, 0, 0);
+            $dateFinOnly = (clone $this->dateFin)->setTime(0, 0, 0);
+            if ($dateFinOnly <= $dateDebutOnly) {
+                $context->buildViolation('La date de fin doit être strictement supérieure à la date de début.')
+                    ->atPath('dateFin')
+                    ->addViolation();
+            }
+        }
+    }
 
     public function getId(): ?int
     {

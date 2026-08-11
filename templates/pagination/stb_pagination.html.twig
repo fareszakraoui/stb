@@ -1,0 +1,97 @@
+{% if pageCount > 1 %}
+<nav class="d-flex align-items-center justify-content-between flex-wrap gap-2 pt-3" style="border-top: 1px solid #EBF4FF;">
+    <div style="font-size: 13px; color: #6B7280;">
+        Page <strong style="color:#003D7A;">{{ current }}</strong> sur <strong style="color:#003D7A;">{{ pageCount }}</strong>
+        &mdash; Total: <strong style="color:#0056A2;">{{ totalCount }}</strong> élément(s)
+    </div>
+
+    <ul class="stb-pagination">
+        {# First & Previous #}
+        {% if previous is defined %}
+            <li>
+                <a href="{{ path(route, query|merge({(pageParameterName): previous})) }}" class="stb-page-btn" title="Page précédente">
+                    <i class="bi bi-chevron-left"></i>
+                </a>
+            </li>
+        {% else %}
+            <li>
+                <span class="stb-page-btn disabled"><i class="bi bi-chevron-left"></i></span>
+            </li>
+        {% endif %}
+
+        {# Pages #}
+        {% for page in pagesInRange %}
+            {% if page != current %}
+                <li>
+                    <a href="{{ path(route, query|merge({(pageParameterName): page})) }}" class="stb-page-btn">
+                        {{ page }}
+                    </a>
+                </li>
+            {% else %}
+                <li>
+                    <span class="stb-page-btn active">{{ page }}</span>
+                </li>
+            {% endif %}
+        {% endfor %}
+
+        {# Next #}
+        {% if next is defined %}
+            <li>
+                <a href="{{ path(route, query|merge({(pageParameterName): next})) }}" class="stb-page-btn" title="Page suivante">
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+            </li>
+        {% else %}
+            <li>
+                <span class="stb-page-btn disabled"><i class="bi bi-chevron-right"></i></span>
+            </li>
+        {% endif %}
+    </ul>
+</nav>
+
+<style>
+.stb-pagination {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.stb-page-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1.5px solid #D1E3F8;
+    background: #FFFFFF;
+    color: #0056A2;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.18s ease-in-out;
+}
+.stb-page-btn:hover:not(.disabled):not(.active) {
+    background: #EBF4FF;
+    border-color: #0056A2;
+    color: #003D7A;
+    transform: translateY(-1px);
+}
+.stb-page-btn.active {
+    background: linear-gradient(135deg, #0056A2 0%, #1E7FD8 100%);
+    color: #FFFFFF;
+    border-color: #0056A2;
+    box-shadow: 0 3px 10px rgba(0, 86, 162, 0.3);
+}
+.stb-page-btn.disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    background: #F4F7FB;
+    border-color: #E2E8F0;
+    color: #9CA3AF;
+}
+</style>
+{% endif %}

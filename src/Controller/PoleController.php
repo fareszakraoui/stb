@@ -11,14 +11,22 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
+use Knp\Component\Pager\PaginatorInterface;
+
 #[Route('/poles', name: 'app_pole_')]
 class PoleController extends AbstractController
 {
     #[Route('', name: 'index', methods: ['GET'])]
-    public function index(PoleRepository $repository): Response
+    public function index(Request $request, PoleRepository $repository, PaginatorInterface $paginator): Response
     {
+        $poles = $paginator->paginate(
+            $repository->findBy([], ['id' => 'DESC']),
+            $request->query->getInt('page', 1),
+            6 /* Max 6 par page pour les poles */
+        );
+
         return $this->render('pole/index.html.twig', [
-            'poles' => $repository->findAll(),
+            'poles' => $poles,
         ]);
     }
 

@@ -1,0 +1,312 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Ajout Multiple de Collaborateurs - STB Bank RH{% endblock %}
+{% block page_title %}Ajout Multiple de Collaborateurs{% endblock %}
+
+{% block body %}
+<div class="page-header">
+    <div>
+        <h4><i class="bi bi-people-fill me-2" style="color:#0056A2;"></i>Ajout Multiple de Collaborateurs</h4>
+        <p style="color: #6B7280; margin: 4px 0 0; font-size: 14px;">
+            Saisissez plusieurs collaborateurs simultanément avec le contrôle de saisie en temps réel.
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ path('app_collaborateur_index') }}" class="btn-stb-outline">
+            <i class="bi bi-arrow-left"></i> Annuler &amp; Retour
+        </a>
+    </div>
+</div>
+
+<!-- INSTRUCTIONS CARD -->
+<div class="stb-card mb-4" style="border-left: 4px solid #0056A2; background: #F8FAFC;">
+    <div class="p-3 d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <div class="d-flex align-items-center gap-3">
+            <div style="background: #EBF4FF; color: #0056A2; width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px;">
+                <i class="bi bi-shield-check"></i>
+            </div>
+            <div>
+                <strong style="color: #003D7A;">Règles du contrôle de saisie avancé :</strong>
+                <div style="font-size: 13px; color: #4B5563; margin-top: 2px;">
+                    <span class="me-3"><i class="bi bi-check-circle-fill text-success me-1"></i><strong>Nom, Prénom, Poste :</strong> Lettres uniquement (pas de chiffres)</span>
+                    <span><i class="bi bi-check-circle-fill text-success me-1"></i><strong>Téléphone :</strong> Exactement 8 chiffres</span>
+                </div>
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="button" class="btn-stb-outline btn-sm" onclick="addRows(1)">
+                <i class="bi bi-plus-circle me-1"></i> +1 Ligne
+            </button>
+            <button type="button" class="btn-stb-outline btn-sm" onclick="addRows(3)">
+                <i class="bi bi-plus-square me-1"></i> +3 Lignes
+            </button>
+        </div>
+    </div>
+</div>
+
+<form method="POST" action="{{ path('app_collaborateur_batch_new') }}" id="batchForm" onsubmit="return validateBatchForm(event);">
+    <div class="stb-card">
+        <div class="stb-card-header d-flex justify-content-between align-items-center">
+            <h6><i class="bi bi-list-task me-2"></i>Liste des nouveaux collaborateurs à ajouter (<span id="rowCounter">1</span>)</h6>
+            <button type="button" class="btn-stb-primary btn-sm" onclick="addRow()">
+                <i class="bi bi-plus-lg me-1"></i> Ajouter une ligne
+            </button>
+        </div>
+        
+        <div class="p-3" id="rowsContainer">
+            <!-- DYNAMIC ROWS INSERTED HERE -->
+        </div>
+
+        <div class="p-3 bg-light border-top d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <button type="button" class="btn btn-link text-decoration-none btn-sm" style="color: #0056A2; font-weight: 600;" onclick="addRow()">
+                    <i class="bi bi-plus-circle-fill me-1"></i> Ajouter une autre ligne
+                </button>
+            </div>
+            <div class="d-flex gap-3">
+                <a href="{{ path('app_collaborateur_index') }}" class="btn-stb-outline">Annuler</a>
+                <button type="submit" class="btn-stb-primary">
+                    <i class="bi bi-check-all me-1"></i> Enregistrer tous les collaborateurs
+                </button>
+            </div>
+        </div>
+    </div>
+</form>
+
+<script>
+const polesList = [
+    {% for pole in poles %}
+        { id: "{{ pole.id }}", nom: "{{ pole.nom|e('js') }}" },
+    {% endfor %}
+];
+
+const submittedData = {{ submittedData|default([])|json_encode|raw }};
+let rowIdCounter = 0;
+
+function createRowTemplate(index, data = {}) {
+    const id = ++rowIdCounter;
+    
+    let poleOptions = '<option value="">-- Pôle --</option>';
+    polesList.forEach(p => {
+        const sel = (data.pole == p.id) ? 'selected' : '';
+        poleOptions += `<option value="${p.id}" ${sel}>${p.nom}</option>`;
+    });
+
+    return `
+    <div class="collab-row-card mb-3 p-3 rounded border" id="row_${id}" style="background: #FFFFFF; position: relative; transition: all 0.2s;">
+        <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+            <span class="badge bg-primary rounded-pill px-3 py-2" style="font-size: 13px;">
+                <i class="bi bi-person-fill me-1"></i> Collaborateur #${id}
+            </span>
+            <button type="button" class="btn btn-outline-danger btn-sm border-0" onclick="removeRow(${id})" title="Supprimer la ligne">
+                <i class="bi bi-trash-fill"></i> Supprimer
+            </button>
+        </div>
+
+        <div class="row g-3">
+            <!-- MATRICULE -->
+            <div class="col-md-3">
+                <label class="form-label fw-semibold text-secondary" style="font-size: 12px;">Matricule <span class="text-danger">*</span></label>
+                <input type="text" name="collaborateurs[${id}][matricule]" value="${data.matricule || ''}" class="form-control form-control-sm input-matricule" placeholder="Ex: STB-${100 + id}" required>
+                <div class="invalid-feedback text-start" style="font-size: 11px;">Le matricule est obligatoire.</div>
+            </div>
+
+            <!-- NOM -->
+            <div class="col-md-3">
+                <label class="form-label fw-semibold text-secondary" style="font-size: 12px;">Nom (Lettres uniquement) <span class="text-danger">*</span></label>
+                <input type="text" name="collaborateurs[${id}][nom]" value="${data.nom || ''}" class="form-control form-control-sm input-nom" placeholder="Ex: Ben Ali" oninput="validateNomField(this)" required>
+                <div class="error-msg-nom text-danger mt-1" style="font-size: 11px; display: none;">
+                    <i class="bi bi-exclamation-triangle me-1"></i>Lettres uniquement (pas de chiffres)
+                </div>
+            </div>
+
+            <!-- PRENOM -->
+            <div class="col-md-3">
+                <label class="form-label fw-semibold text-secondary" style="font-size: 12px;">Prénom (Lettres uniquement) <span class="text-danger">*</span></label>
+                <input type="text" name="collaborateurs[${id}][prenom]" value="${data.prenom || ''}" class="form-control form-control-sm input-prenom" placeholder="Ex: Mohamed" oninput="validatePrenomField(this)" required>
+                <div class="error-msg-prenom text-danger mt-1" style="font-size: 11px; display: none;">
+                    <i class="bi bi-exclamation-triangle me-1"></i>Lettres uniquement (pas de chiffres)
+                </div>
+            </div>
+
+            <!-- TELEPHONE -->
+            <div class="col-md-3">
+                <label class="form-label fw-semibold text-secondary" style="font-size: 12px;">Téléphone (8 chiffres)</label>
+                <input type="text" name="collaborateurs[${id}][telephone]" value="${data.telephone || ''}" class="form-control form-control-sm input-phone" placeholder="Ex: 20123456" maxlength="8" oninput="validatePhoneField(this)">
+                <div class="error-msg-phone text-danger mt-1" style="font-size: 11px; display: none;">
+                    <i class="bi bi-exclamation-triangle me-1"></i>Le numéro doit contenir exactement 8 chiffres
+                </div>
+            </div>
+
+            <!-- POSTE -->
+            <div class="col-md-3">
+                <label class="form-label fw-semibold text-secondary" style="font-size: 12px;">Poste (Lettres uniquement)</label>
+                <input type="text" name="collaborateurs[${id}][poste]" value="${data.poste || ''}" class="form-control form-control-sm input-poste" placeholder="Ex: Développeur" oninput="validatePosteField(this)">
+                <div class="error-msg-poste text-danger mt-1" style="font-size: 11px; display: none;">
+                    <i class="bi bi-exclamation-triangle me-1"></i>Lettres uniquement
+                </div>
+            </div>
+
+            <!-- DATE RECRUTEMENT -->
+            <div class="col-md-3">
+                <label class="form-label fw-semibold text-secondary" style="font-size: 12px;">Date de recrutement</label>
+                <input type="date" name="collaborateurs[${id}][dateRecrutement]" value="${data.dateRecrutement || ''}" class="form-control form-control-sm">
+            </div>
+
+            <!-- POLE -->
+            <div class="col-md-3">
+                <label class="form-label fw-semibold text-secondary" style="font-size: 12px;">Pôle / Département</label>
+                <select name="collaborateurs[${id}][pole]" class="form-select form-select-sm">
+                    ${poleOptions}
+                </select>
+            </div>
+
+            <!-- STATUT -->
+            <div class="col-md-3">
+                <label class="form-label fw-semibold text-secondary" style="font-size: 12px;">Statut</label>
+                <select name="collaborateurs[${id}][statut]" class="form-select form-select-sm">
+                    <option value="Actif" ${data.statut === 'Actif' || !data.statut ? 'selected' : ''}>Actif</option>
+                    <option value="Inactif" ${data.statut === 'Inactif' ? 'selected' : ''}>Inactif</option>
+                    <option value="Archivé" ${data.statut === 'Archivé' ? 'selected' : ''}>Archivé</option>
+                </select>
+            </div>
+
+            <!-- ADRESSE -->
+            <div class="col-12">
+                <input type="text" name="collaborateurs[${id}][adresse]" value="${data.adresse || ''}" class="form-control form-control-sm" placeholder="Adresse complète (Optionnel)...">
+            </div>
+        </div>
+    </div>
+    `;
+}
+
+function addRow(data = {}) {
+    const container = document.getElementById('rowsContainer');
+    const html = createRowTemplate(rowIdCounter, data);
+    container.insertAdjacentHTML('beforeend', html);
+    updateRowCounter();
+}
+
+function addRows(count) {
+    for(let i=0; i<count; i++) {
+        addRow();
+    }
+}
+
+function removeRow(id) {
+    const rowEl = document.getElementById(`row_${id}`);
+    if (rowEl) {
+        rowEl.remove();
+        updateRowCounter();
+    }
+    const container = document.getElementById('rowsContainer');
+    if (container.children.length === 0) {
+        addRow();
+    }
+}
+
+function updateRowCounter() {
+    const count = document.querySelectorAll('.collab-row-card').length;
+    document.getElementById('rowCounter').textContent = count;
+}
+
+// REALTIME VALIDATION FUNCTIONS
+function validateNomField(input) {
+    const regex = /^[a-zA-ZÀ-ÿ\s'-]+$/u;
+    const val = input.value.trim();
+    const errorDiv = input.parentElement.querySelector('.error-msg-nom');
+    
+    if (val !== '' && !regex.test(val)) {
+        input.classList.add('is-invalid');
+        if (errorDiv) errorDiv.style.display = 'block';
+        return false;
+    } else {
+        input.classList.remove('is-invalid');
+        if (errorDiv) errorDiv.style.display = 'none';
+        return true;
+    }
+}
+
+function validatePrenomField(input) {
+    const regex = /^[a-zA-ZÀ-ÿ\s'-]+$/u;
+    const val = input.value.trim();
+    const errorDiv = input.parentElement.querySelector('.error-msg-prenom');
+    
+    if (val !== '' && !regex.test(val)) {
+        input.classList.add('is-invalid');
+        if (errorDiv) errorDiv.style.display = 'block';
+        return false;
+    } else {
+        input.classList.remove('is-invalid');
+        if (errorDiv) errorDiv.style.display = 'none';
+        return true;
+    }
+}
+
+function validatePosteField(input) {
+    const regex = /^[a-zA-ZÀ-ÿ\s'-]*$/u;
+    const val = input.value.trim();
+    const errorDiv = input.parentElement.querySelector('.error-msg-poste');
+    
+    if (val !== '' && !regex.test(val)) {
+        input.classList.add('is-invalid');
+        if (errorDiv) errorDiv.style.display = 'block';
+        return false;
+    } else {
+        input.classList.remove('is-invalid');
+        if (errorDiv) errorDiv.style.display = 'none';
+        return true;
+    }
+}
+
+function validatePhoneField(input) {
+    const regex = /^\d{8}$/;
+    const val = input.value.trim();
+    const errorDiv = input.parentElement.querySelector('.error-msg-phone');
+    
+    if (val !== '' && !regex.test(val)) {
+        input.classList.add('is-invalid');
+        if (errorDiv) errorDiv.style.display = 'block';
+        return false;
+    } else {
+        input.classList.remove('is-invalid');
+        if (errorDiv) errorDiv.style.display = 'none';
+        return true;
+    }
+}
+
+function validateBatchForm(e) {
+    const rows = document.querySelectorAll('.collab-row-card');
+    let hasErrors = false;
+
+    rows.forEach(row => {
+        const nomInput = row.querySelector('.input-nom');
+        const prenomInput = row.querySelector('.input-prenom');
+        const phoneInput = row.querySelector('.input-phone');
+        const posteInput = row.querySelector('.input-poste');
+
+        if (nomInput && !validateNomField(nomInput)) hasErrors = true;
+        if (prenomInput && !validatePrenomField(prenomInput)) hasErrors = true;
+        if (phoneInput && !validatePhoneField(phoneInput)) hasErrors = true;
+        if (posteInput && !validatePosteField(posteInput)) hasErrors = true;
+    });
+
+    if (hasErrors) {
+        e.preventDefault();
+        alert('Veuillez corriger les erreurs de saisie avant de soumettre le formulaire.');
+        return false;
+    }
+    return true;
+}
+
+// INITIALIZATION
+document.addEventListener('DOMContentLoaded', function() {
+    if (submittedData && submittedData.length > 0) {
+        submittedData.forEach(d => addRow(d));
+    } else {
+        addRow();
+        addRow();
+    }
+});
+</script>
+{% endblock %}

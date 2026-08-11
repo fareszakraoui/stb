@@ -3,22 +3,71 @@
 {% block title %}Collaborateurs - STB Bank RH{% endblock %}
 {% block page_title %}Gestion des Collaborateurs{% endblock %}
 
+{% block stylesheets %}
+<style>
+.pagination-stb {
+    display: flex;
+    gap: 4px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.page-link-stb {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1.5px solid #D1E3F8;
+    color: #0056A2;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    background: white;
+    transition: all 0.18s;
+}
+.page-link-stb:hover:not(.disabled):not(.active) {
+    background: #EBF4FF;
+    border-color: #0056A2;
+    color: #003D7A;
+}
+.page-link-stb.active {
+    background: linear-gradient(135deg, #0056A2, #1E7FD8);
+    color: white;
+    border-color: #0056A2;
+    box-shadow: 0 2px 8px rgba(0,86,162,0.3);
+}
+.page-link-stb.disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+</style>
+{% endblock %}
+
 {% block body %}
 <div class="page-header">
     <div>
         <h4><i class="bi bi-people me-2" style="color: #0056A2;"></i>Collaborateurs</h4>
-        <p style="color: #6B7280; margin: 4px 0 0; font-size: 14px;">{{ collaborateurs|length }} collaborateur(s) trouvé(s)</p>
+        <p style="color: #6B7280; margin: 4px 0 0; font-size: 14px;">{{ collaborateurs.getTotalItemCount }} collaborateur(s) trouvé(s)</p>
     </div>
-    <a href="{{ path('app_collaborateur_new') }}" class="btn-stb-primary">
-        <i class="bi bi-plus-lg"></i> Nouveau Collaborateur
-    </a>
+    <div class="d-flex gap-2">
+        <a href="{{ path('app_collaborateur_batch_new') }}" class="btn-stb-outline">
+            <i class="bi bi-people-fill me-1"></i> Ajout Multiple
+        </a>
+        <a href="{{ path('app_collaborateur_new') }}" class="btn-stb-primary">
+            <i class="bi bi-plus-lg"></i> Nouveau Collaborateur
+        </a>
+    </div>
 </div>
 
 <!-- SEARCH -->
 <div class="search-wrapper">
     <form method="GET" action="{{ path('app_collaborateur_index') }}" class="row g-3 align-items-end">
         <div class="col-md-4">
-            <label class="form-label">🔍 Rechercher</label>
+            <label class="form-label"><i class="bi bi-search me-1"></i> Rechercher</label>
             <input type="text" name="search" value="{{ search }}" class="form-control" placeholder="Nom, prénom, matricule, poste...">
         </div>
         <div class="col-md-3">
@@ -59,6 +108,7 @@
                     <th>Collaborateur</th>
                     <th>Matricule</th>
                     <th>Téléphone</th>
+                    <th>Email</th>
                     <th>Pôle</th>
                     <th>Recrutement</th>
                     <th>Statut</th>
@@ -83,6 +133,15 @@
                         </code>
                     </td>
                     <td style="color: #6B7280;">{{ c.telephone ?? '—' }}</td>
+                    <td style="font-size: 13px;">
+                        {% if c.email %}
+                            <a href="mailto:{{ c.email }}" style="color:#0056A2;text-decoration:none;">
+                                <i class="bi bi-envelope me-1"></i>{{ c.email }}
+                            </a>
+                        {% else %}
+                            <span style="color:#9CA3AF;">—</span>
+                        {% endif %}
+                    </td>
                     <td>
                         {% if c.pole %}
                             <span style="background:#EBF4FF;color:#0056A2;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:500;">
@@ -126,7 +185,7 @@
                 </tr>
                 {% else %}
                 <tr>
-                    <td colspan="7" class="text-center py-5" style="color: #9CA3AF;">
+                    <td colspan="8" class="text-center py-5" style="color: #9CA3AF;">
                         <i class="bi bi-people" style="font-size: 40px; display:block; margin-bottom: 12px;"></i>
                         <strong>Aucun collaborateur trouvé</strong>
                         <p style="margin:6px 0 0; font-size: 13px;">Essayez de modifier vos critères de recherche</p>
@@ -135,6 +194,11 @@
                 {% endfor %}
             </tbody>
         </table>
+    </div>
+
+    {# ---- PAGINATION KNP ---- #}
+    <div style="padding: 16px 24px;">
+        {{ knp_pagination_render(collaborateurs) }}
     </div>
 </div>
 {% endblock %}
